@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MehemmedGPT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary: #10a37f;
+            --primary-dark: #0d8c6d;
+            --user-bg: #f0f7ff;
+            --ai-bg: #f7f7f8;
+            --border: #e5e5e7;
+            --text: #1a1a1a;
+            --text-secondary: #6e6e80;
+            --shadow: rgba(0, 0, 0, 0.05);
+            --danger: #ef4444;
+            --success: #10a37f;
+            --toggle-on: #10a37f;
+            --toggle-off: #d1d5db;
+            --sidebar-bg: #ffffff;
+            --sidebar-hover: #f7f7f8;
+            --sidebar-active: #e8f5e9;
+            --header-bg: #ffffff;
+            --plus-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --pro-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --ultra-gradient: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+        }
+
+        body {
+            background: #ffffff;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: var(--primary);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .pro-badge {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .header-btn:hover {
+            background: var(--ai-bg);
+            border-color: var(--primary);
+        }
+
+        .header-btn i {
+            font-size: 1rem;
+        }
+
+        .more-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text);
+            transition: all 0.2s;
+            font-size: 1.2rem;
+        }
+
+        .more-btn:hover {
+            background: var(--ai-bg);
+            border-color: var(--primary);
+        }
+
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            right: 2rem;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            min-width: 200px;
+            z-index: 1000;
+            display: none;
+            overflow: hidden;
+        }
+
+        .dropdown.active {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .dropdown-item:hover {
+            background: var(--ai-bg);
+        }
+
+        .dropdown-item i {
+            width: 20px;
+            color: var(--text-secondary);
+        }
+
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            z-index: 1002;
+            padding: 2rem;
+            min-width: 400px;
+            max-width: 90%;
+            display: none;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: var(--ai-bg);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .modal-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .plan-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .plan-card {
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .plan-card.free {
+            border-color: var(--border);
+        }
+
+        .plan-card.plus {
+            border-color: #764ba2;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        }
+
+        .plan-card.pro {
+            border-color: #f5576c;
+            background: linear-gradient(135deg, rgba(240, 147, 251, 0.05) 0%, rgba(245, 87, 108, 0.05) 100%);
+        }
+
+        .plan-card.ultra {
+            border-color: #ff8c00;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.05) 0%, rgba(255, 140, 0, 0.05) 100%);
+        }
+
+        .plan-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .current-badge {
+            background: var(--success);
+            color: white;
+        }
+
+        .plan-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .plan-price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+        }
+
+        .plan-features {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .plan-features li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .plan-features i {
+            color: var(--success);
+        }
+
+        .plan-button {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .current-btn {
+            background: var(--ai-bg);
+            color: var(--text);
+            cursor: default;
+        }
+
+        .upgrade-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .upgrade-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .payment-form {
+            display: none;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .payment-form.active {
+            display: flex;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .form-input {
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 163, 127, 0.1);
+        }
+
+        .card-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .card-row .form-group {
+            flex: 1;
+        }
+
+        .pay-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pay-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .sidebar-header {
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.85rem 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 1.5rem;
+        }
+
+        .new-chat-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .new-chat-btn i {
+            font-size: 1.1rem;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.85rem 1rem 0.85rem 3rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: var(--sidebar-bg);
+            color: var(--text);
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            position: relative;
+            border: none;
+            background: none;
+            text-align: left;
+        }
+
+        .menu-item:hover {
+            background: var(--sidebar-hover);
+        }
+
+        .menu-item.active {
+            background: var(--sidebar-active);
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .menu-item i {
+            font-size: 1.1rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .badge {
+            background: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: auto;
+        }
+
+        .projects-section {
+            margin-top: 1rem;
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+        }
+
+        .gpt-explorer {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.85rem 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            justify-content: center;
+        }
+
+        .gpt-explorer:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .gpt-explorer i {
+            font-size: 1.2rem;
+        }
+
+        .apps-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 350px;
+            height: 100%;
+            background: white;
+            border-left: 1px solid var(--border);
+            box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1001;
+            overflow-y: auto;
+        }
+
+        .apps-panel.active {
+            transform: translateX(0);
+        }
+
+        .gpt-creator-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 400px;
+            height: 100%;
+            background: white;
+            border-left: 1px solid var(--border);
+            box-shadow: -5px 0 30px rgba(0, 0, 0, 0.15);
+            z-index: 1002;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .gpt-creator-panel.active {
+            transform: translateX(0);
+        }
+
+        .panel-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .panel-subtitle {
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .panel-content {
+            padding: 2rem;
+        }
+
+        .gpt-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .gpt-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .gpt-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.1);
+        }
+
+        .gpt-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            min-height: 100px;
+            resize: vertical;
+            transition: all 0.2s;
+        }
+
+        .gpt-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.1);
+        }
+
+        .create-gpt-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 1rem;
+        }
+
+        .create-gpt-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .gpt-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .gpt-card {
+            background: var(--ai-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid var(--border);
+        }
+
+        .gpt-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .gpt-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .gpt-card-title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .gpt-card-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 1.5rem 0;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            display: flex;
+            gap: 16px;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .user-avatar {
+            background: var(--primary);
+            color: white;
+        }
+
+        .ai-avatar {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .message-content {
+            padding: 1.2rem;
+            border-radius: 18px;
+            box-shadow: 0 1px 3px var(--shadow);
+            line-height: 1.6;
+            font-size: 1.05rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .user-message .message-content {
+            background: var(--user-bg);
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-message .message-content {
+            background: var(--ai-bg);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-content code {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .message-content pre {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 0.5rem 0;
+        }
+
+        .message-content pre code {
+            background: none;
+            padding: 0;
+        }
+
+        .message-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .ai-thinking {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .thinking-stage {
+            padding: 12px 16px;
+            background: white;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            font-size: 0.95rem;
+            animation: pulse 1.5s infinite;
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .input-container {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin: 0 1.5rem 1.5rem;
+            box-shadow: 0 2px 10px var(--shadow);
+            position: relative;
+        }
+
+        .mode-toggle {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--toggle-off);
+            transition: .3s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--toggle-on);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .input-main {
+            padding: 1.5rem;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .attachment-preview {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .preview-item {
+            background: var(--ai-bg);
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            position: relative;
+        }
+
+        .remove-file {
+            background: var(--danger);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+
+        .input-textarea {
+            flex: 1;
+            border: none;
+            outline: none;
+            resize: none;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            max-height: 120px;
+            min-height: 24px;
+            padding: 12px 0;
+        }
+
+        .input-textarea::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .send-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+            justify-content: center;
+        }
+
+        .tool-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            font-size: 1.2rem;
+        }
+
+        .tool-btn:hover {
+            background: var(--ai-bg);
+            color: var(--primary);
+        }
+
+        .tool-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .voice-animation {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .voice-bar {
+            width: 4px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 2px;
+            animation: voicePulse 1s infinite;
+        }
+
+        .voice-bar:nth-child(2) { animation-delay: 0.2s; }
+        .voice-bar:nth-child(3) { animation-delay: 0.4s; }
+        .voice-bar:nth-child(4) { animation-delay: 0.6s; }
+        .voice-bar:nth-child(5) { animation-delay: 0.8s; }
+
+        @keyframes voicePulse {
+            0%, 100% { transform: scaleY(0.3); }
+            50% { transform: scaleY(1); }
+        }
+
+        .camera-panel, .video-call-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            z-index: 1003;
+            padding: 2rem;
+            display: none;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .camera-panel.active, .video-call-panel.active {
+            display: flex;
+        }
+
+        .close-panel {
+            background: var(--ai-bg);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .camera-preview, .video-preview {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: linear-gradient(45deg, #1a1a1a, #333);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .camera-controls, .video-controls {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .control-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            background: var(--ai-bg);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.3rem;
+            transition: all 0.2s;
+        }
+
+        .control-btn.primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .control-btn.danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .ai-video-feed {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 120px;
+            height: 160px;
+            background: linear-gradient(45deg, #4f46e5, #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .screen-share-status {
+            background: rgba(16, 163, 127, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 0 1.5rem 1.5rem;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .screen-share-status.active {
+            display: flex;
+        }
+
+        .status-text {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .limit-info {
+            background: var(--ai-bg);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin: 0 1.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .limit-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .limit-value {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .limit-label {
+            color: var(--text-secondary);
+        }
+
+        @media (min-width: 768px) {
+            .sidebar {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .header {
+                padding: 1rem;
+            }
+            .logo-text {
+                font-size: 1.2rem;
+            }
+            .header-btn span {
+                display: none;
+            }
+            .header-btn {
+                padding: 8px;
+            }
+            .chat-container {
+                padding: 1rem;
+            }
+            .message {
+                max-width: 95%;
+            }
+            .input-container {
+                margin: 0 1rem 1rem;
+            }
+            .apps-panel {
+                width: 100%;
+            }
+            .gpt-creator-panel {
+                width: 100%;
+            }
+            .modal {
+                min-width: 300px;
+                padding: 1.5rem;
+            }
+            .plan-card {
+                padding: 1.5rem;
+            }
+            .limit-info {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">MG</div>
+            <div class="logo-text">MehemmedGPT</div>
+            <div class="pro-badge">PRO</div>
+        </div>
+        
+        <div class="header-actions">
+            <button class="header-btn" id="shareBtn">
+                <i class="fas fa-share"></i>
+                <span>Share</span>
+            </button>
+            
+            <button class="header-btn" id="addPeopleBtn">
+                <i class="fas fa-user-plus"></i>
+                <span>Add people</span>
+            </button>
+            
+            <div class="more-container" style="position: relative;">
+                <button class="more-btn" id="moreBtn">
+                    <i class="fas fa-ellipsis-h"></i>
+                </button>
+                <div class="dropdown" id="dropdown">
+                    <button class="dropdown-item" id="upgradePlanBtn">
+                        <i class="fas fa-rocket"></i>
+                        Upgrade plan
+                    </button>
+                    <button class="dropdown-item" id="renameChatBtn">
+                        <i class="fas fa-pencil-alt"></i>
+                        Rename chat
+                    </button>
+                    <button class="dropdown-item" id="clearChatBtn">
+                        <i class="fas fa-trash"></i>
+                        Clear chat
+                    </button>
+                    <button class="dropdown-item" id="exportChatBtn">
+                        <i class="fas fa-download"></i>
+                        Export chat
+                    </button>
+                    <button class="dropdown-item" id="settingsBtn">
+                        <i class="fas fa-cog"></i>
+                        Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Share Modal -->
+    <div class="modal" id="shareModal">
+        <div class="modal-header">
+            <div class="modal-title">Share this chat</div>
+            <button class="close-modal" id="closeShareModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-content">
+            <div class="share-options">
+                <div class="share-option" id="copyLinkOption">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-link"></i>
+                        <div>
+                            <div style="font-weight: 500;">Copy link</div>
+                            <div style="font-size: 0.9rem; color: var(--text-secondary);">Share with anyone</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-copy"></i>
+                </div>
+                
+                <div class="share-option">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-file-export"></i>
+                        <div>
+                            <div style="font-weight: 500;">Export as PDF</div>
+                            <div style="font-size: 0.9rem; color: var(--text-secondary);">Download chat history</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-download"></i>
+                </div>
+                
+                <div class="share-option">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-file-text"></i>
+                        <div>
+                            <div style="font-weight: 500;">Export as text</div>
+                            <div style="font-size: 0.9rem; color: var(--text-secondary);">Plain text format</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-download"></i>
+                </div>
+            </div>
+            
+            <div class="copy-link" style="display: none;" id="copyLinkSection">
+                <input type="text" class="copy-input" value="https://mehemmedgpt.com/chat/abc123" readonly>
+                <button class="copy-btn" id="copyBtn">Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add People Modal -->
+    <div class="modal" id="addPeopleModal">
+        <div class="modal-header">
+            <div class="modal-title">Add people to chat</div>
+            <button class="close-modal" id="closeAddPeopleModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-content">
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Invite others to join this conversation</p>
+            
+            <input type="email" class="invite-input" placeholder="Email address or username">
+            
+            <div style="display: flex; gap: 10px;">
+                <button class="invite-btn" id="inviteBtn">Send invite</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upgrade Plan Modal -->
+    <div class="modal" id="upgradePlanModal">
+        <div class="modal-header">
+            <div class="modal-title">Upgrade your plan</div>
+            <button class="close-modal" id="closeUpgradeModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-content">
+            <div class="plan-options">
+                <!-- Free Plan -->
+                <div class="plan-card free">
+                    <div class="plan-badge current-badge">Your current plan</div>
+                    <div class="plan-name">Free</div>
+                    <div class="plan-price">$0</div>
+                    <ul class="plan-features">
+                        <li><i class="fas fa-check-circle"></i> 3 images / 2 hours</li>
+                        <li><i class="fas fa-check-circle"></i> 5 minutes voice</li>
+                        <li><i class="fas fa-check-circle"></i> 2 files upload</li>
+                        <li><i class="fas fa-check-circle"></i> Simple explanations</li>
+                        <li><i class="fas fa-check-circle"></i> Short chats</li>
+                    </ul>
+                    <button class="plan-button current-btn">Current Plan</button>
+                </div>
+                
+                <!-- Plus Plan -->
+                <div class="plan-card plus">
+                    <div class="plan-name">Plus</div>
+                    <div class="plan-price">$20<span style="font-size: 1rem; color: var(--text-secondary);">/month</span></div>
+                    <ul class="plan-features">
+                        <li><i class="fas fa-check-circle"></i> 6 images / 2 hours</li>
+                        <li><i class="fas fa-check-circle"></i> 15 minutes voice</li>
+                        <li><i class="fas fa-check-circle"></i> 5 files upload</li>
+                        <li><i class="fas fa-check-circle"></i> Complex problem solving</li>
+                        <li><i class="fas fa-check-circle"></i> Long multi-session chats</li>
+                        <li><i class="fas fa-check-circle"></i> Travel & task planning</li>
+                        <li><i class="fas fa-check-circle"></i> Project organization</li>
+                    </ul>
+                    <button class="plan-button upgrade-btn" data-plan="plus">Get Plus</button>
+                </div>
+                
+                <!-- Pro Plan -->
+                <div class="plan-card pro">
+                    <div class="plan-name">Pro</div>
+                    <div class="plan-price">$50<span style="font-size: 1rem; color: var(--text-secondary);">/month</span></div>
+                    <ul class="plan-features">
+                        <li><i class="fas fa-check-circle"></i> 10 images / 1 hour</li>
+                        <li><i class="fas fa-check-circle"></i> 30 minutes voice</li>
+                        <li><i class="fas fa-check-circle"></i> Unlimited files</li>
+                        <li><i class="fas fa-check-circle"></i> Master advanced tasks</li>
+                        <li><i class="fas fa-check-circle"></i> Unlimited messages</li>
+                        <li><i class="fas fa-check-circle"></i> High-quality images</li>
+                        <li><i class="fas fa-check-circle"></i> Full context memory</li>
+                        <li><i class="fas fa-check-circle"></i> Research & agents</li>
+                        <li><i class="fas fa-check-circle"></i> Automated workflows</li>
+                    </ul>
+                    <button class="plan-button upgrade-btn" data-plan="pro">Get Pro</button>
+                </div>
+                
+                <!-- Ultra Plan -->
+                <div class="plan-card ultra">
+                    <div class="plan-name">Ultra</div>
+                    <div class="plan-price">$300<span style="font-size: 1rem; color: var(--text-secondary);">/month</span></div>
+                    <ul class="plan-features">
+                        <li><i class="fas fa-check-circle"></i> Unlimited images</li>
+                        <li><i class="fas fa-check-circle"></i> 60 minutes voice</li>
+                        <li><i class="fas fa-check-circle"></i> Unlimited files</li>
+                        <li><i class="fas fa-check-circle"></i> Enterprise-level tasks</li>
+                        <li><i class="fas fa-check-circle"></i> Priority support</li>
+                        <li><i class="fas fa-check-circle"></i> Custom AI training</li>
+                        <li><i class="fas fa-check-circle"></i> Dedicated infrastructure</li>
+                        <li><i class="fas fa-check-circle"></i> Advanced analytics</li>
+                        <li><i class="fas fa-check-circle"></i> Team collaboration</li>
+                    </ul>
+                    <button class="plan-button upgrade-btn" data-plan="ultra">Get Ultra</button>
+                </div>
+            </div>
+            
+            <!-- Payment Form (Initially Hidden) -->
+            <div class="payment-form" id="paymentForm">
+                <div style="border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1rem;">
+                    <div style="font-weight: 600; font-size: 1.2rem;" id="selectedPlanName">Plus Plan</div>
+                    <div style="color: var(--text-secondary);" id="selectedPlanPrice">$20/month</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Card number</label>
+                    <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19">
+                </div>
+                
+                <div class="card-row">
+                    <div class="form-group">
+                        <label class="form-label">Expiration date</label>
+                        <input type="text" class="form-input" placeholder="MM/YY">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CVV</label>
+                        <input type="text" class="form-input" placeholder="123">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Billing address</label>
+                    <input type="text" class="form-input" placeholder="123 Main St, City, Country">
+                </div>
+                
+                <button class="pay-btn" id="payBtn">Complete Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GPT Creator Panel -->
+    <div class="gpt-creator-panel" id="gptCreatorPanel">
+        <div class="panel-header">
+            <div class="panel-title">Discover & Create GPTs</div>
+            <div class="panel-subtitle">Explore existing GPTs or create your own custom AI assistant</div>
+            <button class="close-modal" id="closeGptPanel" style="position: absolute; top: 2rem; right: 2rem;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="panel-content">
+            <div class="gpt-form">
+                <div class="form-section">
+                    <div class="section-title">Create Custom GPT</div>
+                    <input type="text" class="gpt-input" id="gptName" placeholder="GPT name">
+                </div>
+                
+                <div class="form-section">
+                    <div class="section-title">Description</div>
+                    <textarea class="gpt-textarea" id="gptDescription" placeholder="Describe what your GPT does..."></textarea>
+                </div>
+                
+                <div class="form-section">
+                    <div class="section-title">Instructions</div>
+                    <textarea class="gpt-textarea" id="gptInstructions" placeholder="How should your GPT behave? What can it do?"></textarea>
+                </div>
+                
+                <button class="create-gpt-btn" id="createGptBtn">
+                    <i class="fas fa-plus"></i> Create GPT
+                </button>
+                
+                <div style="border-top: 1px solid var(--border); margin: 2rem 0; padding-top: 2rem;">
+                    <div class="section-title">Explore GPTs</div>
+                    <div class="gpt-grid">
+                        <div class="gpt-card" data-gpt="code">
+                            <div class="gpt-icon">
+                                <i class="fas fa-code"></i>
+                            </div>
+                            <div class="gpt-card-title">Code Assistant</div>
+                            <div class="gpt-card-desc">Helps with programming</div>
+                        </div>
+                        
+                        <div class="gpt-card" data-gpt="design">
+                            <div class="gpt-icon">
+                                <i class="fas fa-paint-brush"></i>
+                            </div>
+                            <div class="gpt-card-title">Design GPT</div>
+                            <div class="gpt-card-desc">Creative design help</div>
+                        </div>
+                        
+                        <div class="gpt-card" data-gpt="writing">
+                            <div class="gpt-icon">
+                                <i class="fas fa-pen-fancy"></i>
+                            </div>
+                            <div class="gpt-card-title">Writing Assistant</div>
+                            <div class="gpt-card-desc">Content creation</div>
+                        </div>
+                        
+                        <div class="gpt-card" data-gpt="data">
+                            <div class="gpt-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <div class="gpt-card-title">Data Analyst</div>
+                            <div class="gpt-card-desc">Data analysis & insights</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-btn" id="newChatBtn">
+                    <i class="fas fa-plus"></i>
+                    New chat
+                </button>
+                
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search chats...">
+                </div>
+            </div>
+            
+            <div class="sidebar-menu">
+                <button class="menu-item active" id="imagesItem">
+                    <i class="fas fa-image"></i>
+                    Images
+                    <span class="badge">NEW</span>
+                </button>
+                
+                <button class="menu-item" id="appsItem">
+                    <i class="fas fa-th-large"></i>
+                    Apps
+                </button>
+                
+                <button class="menu-item" id="projectsItem">
+                    <i class="fas fa-folder"></i>
+                    Projects
+                </button>
+            </div>
+            
+            <div class="projects-section">
+                <button class="gpt-explorer" id="gptExplorerBtn">
+                    <i class="fas fa-robot"></i>
+                    Discover GPTs / GPT'ləri Kəşf et
+                </button>
+            </div>
+        </aside>
+
+        <div class="apps-panel" id="appsPanel">
+            <div class="panel-header">
+                <div class="panel-title">AI Apps & Extensions</div>
+                <button class="close-panel" id="closeAppsPanel">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div style="margin-top: 2rem;">
+                <p style="color: var(--text-secondary); line-height: 1.6;">This is your AI apps panel. Here you can access various AI tools and extensions.</p>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 2rem;">
+                    <div style="background: var(--ai-bg); padding: 1.5rem; border-radius: 12px; text-align: center;">
+                        <i class="fas fa-chart-line" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <div style="font-weight: 600;">Data Analysis</div>
+                    </div>
+                    <div style="background: var(--ai-bg); padding: 1.5rem; border-radius: 12px; text-align: center;">
+                        <i class="fas fa-code" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <div style="font-weight: 600;">Code Helper</div>
+                    </div>
+                    <div style="background: var(--ai-bg); padding: 1.5rem; border-radius: 12px; text-align: center;">
+                        <i class="fas fa-language" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <div style="font-weight: 600;">Translation</div>
+                    </div>
+                    <div style="background: var(--ai-bg); padding: 1.5rem; border-radius: 12px; text-align: center;">
+                        <i class="fas fa-lightbulb" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <div style="font-weight: 600;">Ideation</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main class="main-content">
+            <div class="limit-info">
+                <div class="limit-item">
+                    <div class="limit-value">3 / 3</div>
+                    <div class="limit-label">Images (2h)</div>
+                </div>
+                <div class="limit-item">
+                    <div class="limit-value">5 min</div>
+                    <div class="limit-label">Voice left</div>
+                </div>
+                <div class="limit-item">
+                    <div class="limit-value">2 / 2</div>
+                    <div class="limit-label">Files used</div>
+                </div>
+            </div>
+
+            <div class="chat-container" id="chatContainer">
+                <div class="message ai-message">
+                    <div class="avatar ai-avatar">AI</div>
+                    <div class="message-content">
+Salam! Mən MehemmedGPT-yəm. Sənin real dostun kimi danışıram. İstəsən Azerbaijani, English, Russian və ya istənilən başqa dildə danışa bilərik. 😊
+                    </div>
+                </div>
+            </div>
+
+            <div class="screen-share-status" id="screenShareStatus">
+                <div class="status-text">
+                    <i class="fas fa-desktop"></i>
+                    Screen is being shared with AI
+                </div>
+                <div style="color: var(--text-secondary); font-size: 0.9rem;">AI is analyzing your screen content</div>
+            </div>
+
+            <div class="input-container">
+                <div class="mode-toggle">
+                    <div class="toggle-label">
+                        <i class="fas fa-brain"></i>
+                        Deep Think Mode
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="modeToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="input-main">
+                    <div class="attachment-preview" id="attachmentPreview"></div>
+                    
+                    <div class="input-row">
+                        <textarea 
+                            class="input-textarea" 
+                            id="messageInput"
+                            placeholder="Ask anything MehemmedGPT..."
+                            rows="1"
+                        ></textarea>
+                        <button class="send-btn" id="sendBtn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="toolbar">
+                    <button class="tool-btn" id="attachmentBtn" title="Attach file">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    
+                    <button class="tool-btn" id="voiceBtn" title="Voice input">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    
+                    <button class="tool-btn" id="cameraBtn" title="Camera">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    
+                    <button class="tool-btn" id="videoCallBtn" title="Video call">
+                        <i class="fas fa-video"></i>
+                    </button>
+                    
+                    <button class="tool-btn" id="screenShareBtn" title="Share screen">
+                        <i class="fas fa-desktop"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Camera Panel -->
+    <div class="camera-panel" id="cameraPanel">
+        <div class="panel-header">
+            <div class="panel-title">Camera</div>
+            <button class="close-panel" id="closeCameraPanel">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="camera-preview">
+            Camera Preview
+            <div style="position: absolute; bottom: 20px; right: 20px; background: rgba(0,0,0,0.7); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">
+                <i class="fas fa-camera"></i> Front Camera
+            </div>
+        </div>
+        
+        <div class="camera-controls">
+            <button class="control-btn" id="switchCameraBtn">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+            <button class="control-btn primary" id="capturePhotoBtn">
+                <i class="fas fa-camera"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Video Call Panel -->
+    <div class="video-call-panel" id="videoCallPanel">
+        <div class="panel-header">
+            <div class="panel-title">Video Call with AI</div>
+            <button class="close-panel" id="closeVideoPanel">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="video-preview">
+            Your Video
+            <div class="ai-video-feed">
+                AI Video Feed
+            </div>
+        </div>
+        
+        <div class="video-controls">
+            <button class="control-btn" id="muteBtn">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <button class="control-btn" id="switchVideoCameraBtn">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+            <button class="control-btn danger" id="endCallBtn">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+        </div>
+    </div>
+
+    <input type="file" id="fileInput" style="display: none;" multiple accept="image/*,.pdf,.doc,.docx,.txt,.js,.py,.html,.css">
+
+    <script>
+        // DOM Elements
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const attachmentBtn = document.getElementById('attachmentBtn');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const cameraBtn = document.getElementById('cameraBtn');
+        const videoCallBtn = document.getElementById('videoCallBtn');
+        const screenShareBtn = document.getElementById('screenShareBtn');
+        const fileInput = document.getElementById('fileInput');
+        const attachmentPreview = document.getElementById('attachmentPreview');
+        const cameraPanel = document.getElementById('cameraPanel');
+        const videoCallPanel = document.getElementById('videoCallPanel');
+        const overlay = document.getElementById('overlay');
+        const screenShareStatus = document.getElementById('screenShareStatus');
+        const modeToggle = document.getElementById('modeToggle');
+        
+        // Sidebar Elements
+        const newChatBtn = document.getElementById('newChatBtn');
+        const searchInput = document.getElementById('searchInput');
+        const imagesItem = document.getElementById('imagesItem');
+        const appsItem = document.getElementById('appsItem');
+        const projectsItem = document.getElementById('projectsItem');
+        const gptExplorerBtn = document.getElementById('gptExplorerBtn');
+        const appsPanel = document.getElementById('appsPanel');
+        const gptCreatorPanel = document.getElementById('gptCreatorPanel');
+        const closeAppsPanel = document.getElementById('closeAppsPanel');
+        const closeGptPanel = document.getElementById('closeGptPanel');
+        const closeCameraPanel = document.getElementById('closeCameraPanel');
+        const closeVideoPanel = document.getElementById('closeVideoPanel');
+        const switchCameraBtn = document.getElementById('switchCameraBtn');
+        const capturePhotoBtn = document.getElementById('capturePhotoBtn');
+        const muteBtn = document.getElementById('muteBtn');
+        const switchVideoCameraBtn = document.getElementById('switchVideoCameraBtn');
+        const endCallBtn = document.getElementById('endCallBtn');
+        
+        // GPT Creator Elements
+        const gptNameInput = document.getElementById('gptName');
+        const gptDescriptionInput = document.getElementById('gptDescription');
+        const gptInstructionsInput = document.getElementById('gptInstructions');
+        const createGptBtn = document.getElementById('createGptBtn');
+        const gptCards = document.querySelectorAll('.gpt-card');
+        
+        // Header Elements
+        const shareBtn = document.getElementById('shareBtn');
+        const addPeopleBtn = document.getElementById('addPeopleBtn');
+        const moreBtn = document.getElementById('moreBtn');
+        const dropdown = document.getElementById('dropdown');
+        const shareModal = document.getElementById('shareModal');
+        const addPeopleModal = document.getElementById('addPeopleModal');
+        const upgradePlanModal = document.getElementById('upgradePlanModal');
+        const upgradePlanBtn = document.getElementById('upgradePlanBtn');
+        const closeShareModal = document.getElementById('closeShareModal');
+        const closeAddPeopleModal = document.getElementById('closeAddPeopleModal');
+        const closeUpgradeModal = document.getElementById('closeUpgradeModal');
+        const copyLinkOption = document.getElementById('copyLinkOption');
+        const copyLinkSection = document.getElementById('copyLinkSection');
+        const copyBtn = document.getElementById('copyBtn');
+        const inviteBtn = document.getElementById('inviteBtn');
+        const renameChatBtn = document.getElementById('renameChatBtn');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+        const exportChatBtn = document.getElementById('exportChatBtn');
+        const settingsBtn = document.getElementById('settingsBtn');
+        
+        // Upgrade Plan Elements
+        const upgradeButtons = document.querySelectorAll('.upgrade-btn');
+        const paymentForm = document.getElementById('paymentForm');
+        const selectedPlanName = document.getElementById('selectedPlanName');
+        const selectedPlanPrice = document.getElementById('selectedPlanPrice');
+        const payBtn = document.getElementById('payBtn');
+
+        // State
+        let isListening = false;
+        let isDeepThinkMode = true;
+        let attachedFiles = [];
+        let isCameraFront = true;
+        let isMuted = false;
+        let isVideoCallActive = false;
+        let isScreenSharing = false;
+        let activeMenuItem = 'images';
+        let activeProject = null;
+        let isDropdownOpen = false;
+        let currentPlan = 'free';
+        let currentLanguage = 'azerbaijani';
+
+        // Initialize event listeners
+        function init() {
+            // Chat functionality
+            sendBtn.addEventListener('click', sendMessage);
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            attachmentBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            voiceBtn.addEventListener('click', toggleVoiceInput);
+            cameraBtn.addEventListener('click', openCameraPanel);
+            videoCallBtn.addEventListener('click', openVideoCallPanel);
+            screenShareBtn.addEventListener('click', toggleScreenShare);
+            
+            modeToggle.addEventListener('change', () => {
+                isDeepThinkMode = modeToggle.checked;
+            });
+            
+            // Sidebar functionality
+            newChatBtn.addEventListener('click', createNewChat);
+            searchInput.addEventListener('input', handleSearch);
+            
+            imagesItem.addEventListener('click', () => setActiveMenuItem('images'));
+            appsItem.addEventListener('click', () => {
+                setActiveMenuItem('apps');
+                openAppsPanel();
+            });
+            projectsItem.addEventListener('click', () => setActiveMenuItem('projects'));
+            gptExplorerBtn.addEventListener('click', openGptCreatorPanel);
+            
+            closeAppsPanel.addEventListener('click', closeApps);
+            closeGptPanel.addEventListener('click', closeGptCreator);
+            
+            // GPT Creator functionality
+            createGptBtn.addEventListener('click', createCustomGPT);
+            gptCards.forEach(card => {
+                card.addEventListener('click', (e) => {
+                    const gptType = e.currentTarget.getAttribute('data-gpt');
+                    exploreGPT(gptType);
+                });
+            });
+            
+            // Header functionality
+            shareBtn.addEventListener('click', () => openModal('share'));
+            addPeopleBtn.addEventListener('click', () => openModal('addPeople'));
+            upgradePlanBtn.addEventListener('click', () => openModal('upgrade'));
+            
+            moreBtn.addEventListener('click', toggleDropdown);
+            
+            closeShareModal.addEventListener('click', () => closeModal('share'));
+            closeAddPeopleModal.addEventListener('click', () => closeModal('addPeople'));
+            closeUpgradeModal.addEventListener('click', () => closeModal('upgrade'));
+            
+            copyLinkOption.addEventListener('click', showCopyLink);
+            copyBtn.addEventListener('click', copyLink);
+            inviteBtn.addEventListener('click', sendInvite);
+            
+            renameChatBtn.addEventListener('click', renameChat);
+            clearChatBtn.addEventListener('click', clearChat);
+            exportChatBtn.addEventListener('click', exportChat);
+            settingsBtn.addEventListener('click', showSettings);
+            
+            // Upgrade Plan functionality
+            upgradeButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const plan = e.target.getAttribute('data-plan');
+                    showPaymentForm(plan);
+                });
+            });
+            
+            payBtn.addEventListener('click', processPayment);
+            
+            // Camera/Video functionality
+            closeCameraPanel.addEventListener('click', closeCamera);
+            closeVideoPanel.addEventListener('click', closeVideoCall);
+            switchCameraBtn.addEventListener('click', switchCamera);
+            capturePhotoBtn.addEventListener('click', capturePhoto);
+            muteBtn.addEventListener('click', toggleMute);
+            switchVideoCameraBtn.addEventListener('click', switchVideoCamera);
+            endCallBtn.addEventListener('click', closeVideoCall);
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.more-container') && isDropdownOpen) {
+                    dropdown.classList.remove('active');
+                    isDropdownOpen = false;
+                }
+                
+                // Close modals when clicking overlay
+                if (e.target === overlay) {
+                    closeAllModals();
+                }
+            });
+            
+            // Auto-resize textarea
+            messageInput.addEventListener('input', () => {
+                messageInput.style.height = 'auto';
+                messageInput.style.height = (messageInput.scrollHeight) + 'px';
+            });
+            
+            // Initialize app
+            console.log('MehemmedGPT initialized');
+        }
+
+        // Chat Functions
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message && attachedFiles.length === 0) return;
+            
+            // Add user message
+            if (message) {
+                addMessage(message, 'user');
+            }
+            
+            // Handle attachments
+            if (attachedFiles.length > 0) {
+                const fileNames = attachedFiles.map(f => f.name).join(', ');
+                addMessage(`Fayllar əlavə edildi: ${fileNames}`, 'user');
+            }
+            
+            // Clear input
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            
+            // Clear attachments
+            attachedFiles = [];
+            updateAttachmentPreview();
+            
+            // Show AI thinking
+            showAIThinking();
+            
+            // Simulate AI response after delay
+            setTimeout(() => {
+                generateAIResponse(message);
+            }, 1500);
+        }
+
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = `avatar ${sender}-avatar`;
+            avatar.textContent = sender === 'user' ? 'S' : 'AI';
+            
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            content.textContent = text;
+            
+            const time = document.createElement('div');
+            time.className = 'message-time';
+            time.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(content);
+            messageDiv.appendChild(time);
+            
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showAIThinking() {
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.className = 'ai-thinking';
+            thinkingDiv.id = 'thinkingDiv';
+            
+            const stages = isDeepThinkMode 
+                ? ['Problemi analiz edirəm...', 'Məlumatları işləyirəm...', 'Ətraflı cavab hazırlayıram...']
+                : ['Sualınızı başa düşürəm...', 'Cavab hazırlayıram...'];
+            
+            stages.forEach(stage => {
+                const stageDiv = document.createElement('div');
+                stageDiv.className = 'thinking-stage';
+                stageDiv.textContent = stage;
+                thinkingDiv.appendChild(stageDiv);
+            });
+            
+            chatContainer.appendChild(thinkingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function generateAIResponse(userMessage) {
+            // Remove thinking animation
+            const thinkingDiv = document.getElementById('thinkingDiv');
+            if (thinkingDiv) thinkingDiv.remove();
+            
+            // Generate response based on user message
+            let response = '';
+            
+            if (!userMessage || userMessage.trim() === '') {
+                response = "Siz fayl əlavə etmisiniz! Mən bu faylları təhlil edə bilərəm. Faylların məzmununa uyğun kömək edə bilərəm. 📎";
+            } else {
+                const lowerMessage = userMessage.toLowerCase();
+                
+                if (lowerMessage.includes('salam') || lowerMessage.includes('hello') || lowerMessage.includes('hi')) {
+                    response = "Salam! Mənə necə kömək edə bilərəm? Bugün nə haqqında danışmaq istəyirsiniz? 😊";
+                } else if (lowerMessage.includes('nədir') || lowerMessage.includes('what is')) {
+                    response = "Bu mövzuda sizə ətraflı məlumat verə bilərəm. Bu barədə daha çox məlumat istəyirsiniz?";
+                } else if (lowerMessage.includes('yardım') || lowerMessage.includes('help')) {
+                    response = "Əlbəttə, kömək etməkdən məmnun olaram! Probleminizi təsvir edin və mən ən yaxşı həll yollarını təklif edim. 🤝";
+                } else if (lowerMessage.includes('plan') || lowerMessage.includes('üzv')) {
+                    response = "Hazırda Pro planındasınız! Əgər Ultra plana keçmək istəyirsinizsə, 'Upgrade plan' düyməsini sıxın. Planlar haqqında daha çox məlumat verə bilərəm. 💎";
+                } else if (lowerMessage.includes('gpt') || lowerMessage.includes('ai')) {
+                    response = "Mən MehemmedGPT-yəm - sizin şəxsi AI köməkçiniz. Sizə kod yazma, tərcümə, təhlil, təsvir və daha çox şeydə kömək edə bilərəm. 🤖";
+                } else if (lowerMessage.includes('azərbaycan') || lowerMessage.includes('azerbaijani')) {
+                    response = "Əla! Azərbaycan dilində danışmaqdan məmnunam. Bu dilində də hər cür sualınıza cavab verə bilərəm. 🇦🇿";
+                } else {
+                    // Generic intelligent response
+                    response = `"${userMessage}" - bu maraqlı sualdır. Bu mövzuda sizə kömək edə bilərəm. Əgər daha ətraflı məlumat istəyirsinizsə, deyin, geniş izah edim. `;
+                    
+                    if (isDeepThinkMode) {
+                        response += "\n\n(Dərin düşüncə rejimində olduğum üçün cavabım daha ətraflı və təhlil edilmişdir. Bu rejim kompleks suallar üçün idealdır.)";
+                    }
+                }
+            }
+            
+            // Add some variety to responses
+            const randomTips = [
+                "\n\nMaraqlı məlumat: Siz mənə şəkil, səs, video və sənəd də əlavə edə bilərsiniz!",
+                "\n\nİpucu: 'Deep Think Mode' aktivdir - bu, daha dərin və təfərrüatlı cavablar almağınıza kömək edir.",
+                "\n\nXatırladıram: Sizə uyğunlaşdırılmış GPT də yarada bilərsiniz! 'Discover GPTs' düyməsini sıxın.",
+                "\n\nQeyd: Pro planındasınız - bu, sizə daha çox imkan verir!",
+                "\n\nMaraqlıdır: İstəsəniz dil dəyişə bilərik. English, Russian və ya başqa dillərdə də danışa bilərik."
+            ];
+            
+            response += randomTips[Math.floor(Math.random() * randomTips.length)];
+            
+            // Add response to chat
+            addMessage(response, 'ai');
+        }
+
+        function handleFileSelect(e) {
+            const files = Array.from(e.target.files);
+            attachedFiles = [...attachedFiles, ...files];
+            updateAttachmentPreview();
+            fileInput.value = '';
+        }
+
+        function updateAttachmentPreview() {
+            attachmentPreview.innerHTML = '';
+            
+            attachedFiles.forEach((file, index) => {
+                const previewItem = document.createElement('div');
+                previewItem.className = 'preview-item';
+                
+                const icon = document.createElement('i');
+                if (file.type.startsWith('image/')) {
+                    icon.className = 'fas fa-image';
+                } else if (file.type.includes('pdf')) {
+                    icon.className = 'fas fa-file-pdf';
+                } else if (file.type.includes('word') || file.type.includes('document')) {
+                    icon.className = 'fas fa-file-word';
+                } else if (file.type.includes('text')) {
+                    icon.className = 'fas fa-file-alt';
+                } else if (file.name.includes('.js')) {
+                    icon.className = 'fas fa-file-code';
+                } else if (file.name.includes('.py')) {
+                    icon.className = 'fab fa-python';
+                } else {
+                    icon.className = 'fas fa-file';
+                }
+                
+                const fileName = document.createElement('span');
+                fileName.textContent = file.name.length > 15 ? file.name.substring(0, 15) + '...' : file.name;
+                
+                const removeBtn = document.createElement('div');
+                removeBtn.className = 'remove-file';
+                removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                removeBtn.addEventListener('click', () => {
+                    attachedFiles.splice(index, 1);
+                    updateAttachmentPreview();
+                });
+                
+                previewItem.appendChild(icon);
+                previewItem.appendChild(fileName);
+                previewItem.appendChild(removeBtn);
+                attachmentPreview.appendChild(previewItem);
+            });
+        }
+
+        function toggleVoiceInput() {
+            if (!isListening) {
+                // Start voice input simulation
+                voiceBtn.classList.add('active');
+                voiceBtn.innerHTML = '<div class="voice-animation"><div class="voice-bar"></div><div class="voice-bar"></div><div class="voice-bar"></div><div class="voice-bar"></div><div class="voice-bar"></div></div>';
+                isListening = true;
+                
+                // Simulate voice recognition after 2 seconds
+                setTimeout(() => {
+                    const voiceMessages = [
+                        "Salam, bugün hava necədir?",
+                        "Python-da kod yazmağı öyrənmək istəyirəm",
+                        "Mənə bir hekayə danış",
+                        "İnternetdə araşdırma aparmağıma kömək et",
+                        "Bu faylı təhlil et"
+                    ];
+                    
+                    const randomMessage = voiceMessages[Math.floor(Math.random() * voiceMessages.length)];
+                    messageInput.value = randomMessage;
+                    messageInput.style.height = 'auto';
+                    messageInput.style.height = (messageInput.scrollHeight) + 'px';
+                    
+                    // Stop listening
+                    voiceBtn.classList.remove('active');
+                    voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+                    isListening = false;
+                    
+                    addMessage(`Səsli mesaj: "${randomMessage}"`, 'user');
+                    showAIThinking();
+                    
+                    setTimeout(() => {
+                        const thinkingDiv = document.getElementById('thinkingDiv');
+                        if (thinkingDiv) thinkingDiv.remove();
+                        generateAIResponse(randomMessage);
+                    }, 1500);
+                }, 2000);
+            } else {
+                // Stop listening
+                voiceBtn.classList.remove('active');
+                voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+                isListening = false;
+            }
+        }
+
+        function openCameraPanel() {
+            cameraPanel.classList.add('active');
+            overlay.classList.add('active');
+        }
+
+        function closeCamera() {
+            cameraPanel.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        function openVideoCallPanel() {
+            videoCallPanel.classList.add('active');
+            overlay.classList.add('active');
+            isVideoCallActive = true;
+            videoCallBtn.classList.add('active');
+        }
+
+        function closeVideoCall() {
+            videoCallPanel.classList.remove('active');
+            overlay.classList.remove('active');
+            isVideoCallActive = false;
+            videoCallBtn.classList.remove('active');
+            
+            if (isScreenSharing) {
+                toggleScreenShare();
+            }
+        }
+
+        function switchCamera() {
+            isCameraFront = !isCameraFront;
+            const cameraText = document.querySelector('.camera-preview div');
+            cameraText.innerHTML = `<i class="fas fa-camera"></i> ${isCameraFront ? 'Front' : 'Rear'} Camera`;
+        }
+
+        function capturePhoto() {
+            addMessage("Şəkil çəkildi! AI şəkili təhlil edir... 📸", 'user');
+            showAIThinking();
+            
+            setTimeout(() => {
+                const thinkingDiv = document.getElementById('thinkingDiv');
+                if (thinkingDiv) thinkingDiv.remove();
+                
+                addMessage("Şəkil təhlil edildi! Şəkildə nə olduğunu təsvir edə bilərəm. Əgər şəkili əlavə etsəniz, daha ətraflı təhlil edə bilərəm. 🖼️", 'ai');
+                closeCamera();
+            }, 2000);
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            muteBtn.innerHTML = isMuted ? '<i class="fas fa-microphone-slash"></i>' : '<i class="fas fa-microphone"></i>';
+            muteBtn.style.background = isMuted ? 'var(--danger)' : 'var(--ai-bg)';
+            muteBtn.style.color = isMuted ? 'white' : 'var(--text)';
+        }
+
+        function switchVideoCamera() {
+            isCameraFront = !isCameraFront;
+            const aiVideoFeed = document.querySelector('.ai-video-feed');
+            aiVideoFeed.style.background = isCameraFront 
+                ? 'linear-gradient(45deg, #4f46e5, #8b5cf6)' 
+                : 'linear-gradient(45deg, #059669, #10b981)';
+        }
+
+        function toggleScreenShare() {
+            isScreenSharing = !isScreenSharing;
+            
+            if (isScreenSharing) {
+                screenShareStatus.classList.add('active');
+                screenShareBtn.classList.add('active');
+                addMessage("Ekran paylaşımı başladı. AI ekranınızı təhlil edir... 🖥️", 'user');
+                
+                // Simulate AI analyzing screen
+                setTimeout(() => {
+                    addMessage("Ekranınızı görürəm! İndi sizə kömək edə bilərəm. Məsələn, açıq sənədləri oxuya bilər, interfeysdəki problemləri həll edə bilərəm. 🎯", 'ai');
+                }, 1000);
+            } else {
+                screenShareStatus.classList.remove('active');
+                screenShareBtn.classList.remove('active');
+                addMessage("Ekran paylaşımı dayandırıldı.", 'user');
+            }
+        }
+
+        // Sidebar Functions
+        function createNewChat() {
+            chatContainer.innerHTML = '';
+            addMessage("Yeni söhbət başladı! Mənə istədiyinizi soruşun. 🤖", 'ai');
+            setActiveMenuItem('images');
+            
+            // Reset limits for demo
+            document.querySelectorAll('.limit-value')[0].textContent = '3 / 3';
+            document.querySelectorAll('.limit-value')[1].textContent = '5 min';
+            document.querySelectorAll('.limit-value')[2].textContent = '2 / 2';
+        }
+
+        function handleSearch(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            // In a real app, this would filter chats
+            console.log('Searching for:', searchTerm);
+        }
+
+        function setActiveMenuItem(item) {
+            activeMenuItem = item;
+            
+            // Update UI
+            document.querySelectorAll('.menu-item').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            if (item === 'images') imagesItem.classList.add('active');
+            if (item === 'apps') appsItem.classList.add('active');
+            if (item === 'projects') projectsItem.classList.add('active');
+            
+            // Update main content based on selection
+            updateMainContent();
+        }
+
+        function updateMainContent() {
+            // In a real app, this would change the main content
+            console.log('Active menu item:', activeMenuItem);
+        }
+
+        function openAppsPanel() {
+            appsPanel.classList.add('active');
+        }
+
+        function closeApps() {
+            appsPanel.classList.remove('active');
+        }
+
+        // GPT Creator functions
+        function openGptCreatorPanel() {
+            gptCreatorPanel.classList.add('active');
+            overlay.classList.add('active');
+        }
+
+        function closeGptCreator() {
+            gptCreatorPanel.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        function createCustomGPT() {
+            const name = gptNameInput.value.trim();
+            const description = gptDescriptionInput.value.trim();
+            const instructions = gptInstructionsInput.value.trim();
+            
+            if (!name) {
+                alert("Please enter a name for your GPT");
+                return;
+            }
+            
+            if (!description) {
+                alert("Please enter a description for your GPT");
+                return;
+            }
+            
+            if (!instructions) {
+                alert("Please enter instructions for your GPT");
+                return;
+            }
+            
+            addMessage(`Yeni GPT yaradıldı: "${name}" - ${description} 🎉`, 'ai');
+            
+            // Clear form
+            gptNameInput.value = '';
+            gptDescriptionInput.value = '';
+            gptInstructionsInput.value = '';
+            
+            closeGptCreator();
+            
+            // Show confirmation
+            addMessage("Custom GPT uğurla yaradıldı! İndi onu söhbətlərinizdə istifadə edə bilərsiniz. 🤖", 'ai');
+        }
+
+        function exploreGPT(gptType) {
+            const gptNames = {
+                'code': 'Code Assistant',
+                'design': 'Design GPT',
+                'writing': 'Writing Assistant',
+                'data': 'Data Analyst'
+            };
+            
+            addMessage(`${gptNames[gptType]} GPT-sini kəşf edirsiniz... Bu, real tətbiqdə həmin GPT-ə keçid edərdi. 🔍`, 'ai');
+        }
+
+        // Header functions
+        function toggleDropdown() {
+            isDropdownOpen = !isDropdownOpen;
+            dropdown.classList.toggle('active', isDropdownOpen);
+        }
+
+        function openModal(modalType) {
+            closeAllModals();
+            
+            if (modalType === 'share') {
+                shareModal.classList.add('active');
+            } else if (modalType === 'addPeople') {
+                addPeopleModal.classList.add('active');
+            } else if (modalType === 'upgrade') {
+                upgradePlanModal.classList.add('active');
+            }
+            
+            overlay.classList.add('active');
+        }
+
+        function closeModal(modalType) {
+            if (modalType === 'share') {
+                shareModal.classList.remove('active');
+                copyLinkSection.style.display = 'none';
+            } else if (modalType === 'addPeople') {
+                addPeopleModal.classList.remove('active');
+            } else if (modalType === 'upgrade') {
+                upgradePlanModal.classList.remove('active');
+                paymentForm.classList.remove('active');
+            }
+            
+            overlay.classList.remove('active');
+        }
+
+        function closeAllModals() {
+            shareModal.classList.remove('active');
+            addPeopleModal.classList.remove('active');
+            upgradePlanModal.classList.remove('active');
+            gptCreatorPanel.classList.remove('active');
+            appsPanel.classList.remove('active');
+            dropdown.classList.remove('active');
+            overlay.classList.remove('active');
+            copyLinkSection.style.display = 'none';
+            paymentForm.classList.remove('active');
+            isDropdownOpen = false;
+        }
+
+        function showCopyLink() {
+            copyLinkSection.style.display = 'flex';
+        }
+
+        function copyLink() {
+            const copyInput = document.querySelector('.copy-input');
+            copyInput.select();
+            document.execCommand('copy');
+            
+            // Show feedback
+            const originalText = copyBtn.textContent;
+            copyBtn.textContent = 'Copied!';
+            copyBtn.style.background = 'var(--primary-dark)';
+            
+            setTimeout(() => {
+                copyBtn.textContent = originalText;
+                copyBtn.style.background = '';
+            }, 2000);
+            
+            addMessage("Link müvəffəqiyyətlə köçürüldü! 🎉", 'ai');
+        }
+
+        function sendInvite() {
+            const inviteInput = document.querySelector('.invite-input');
+            if (inviteInput.value) {
+                addMessage(`${inviteInput.value} ünvanına dəvət göndərildi! 👥`, 'ai');
+                inviteInput.value = '';
+                closeModal('addPeople');
+            }
+        }
+
+        function renameChat() {
+            const newName = prompt("Söhbətin yeni adını daxil edin:", "Söhbətim");
+            if (newName && newName.trim() !== "") {
+                addMessage(`Söhbət adı "${newName}" olaraq dəyişdirildi! ✏️`, 'ai');
+            }
+            dropdown.classList.remove('active');
+            isDropdownOpen = false;
+        }
+
+        function clearChat() {
+            if (confirm("Bu söhbəti təmizləmək istədiyinizə əminsiniz?")) {
+                chatContainer.innerHTML = '';
+                addMessage("Söhbət təmizləndi! Yenidən başlayaq... 🌟", 'ai');
+            }
+            dropdown.classList.remove('active');
+            isDropdownOpen = false;
+        }
+
+        function exportChat() {
+            addMessage("Söhbət ixrac edilir... Bu, real tətbiqdə yüklənə bilən fayl yaradardı. 📥", 'ai');
+            dropdown.classList.remove('active');
+            isDropdownOpen = false;
+        }
+
+        function showSettings() {
+            addMessage("Ayarlar paneli burada açılar. 🔧", 'ai');
+            dropdown.classList.remove('active');
+            isDropdownOpen = false;
+        }
+
+        // Upgrade Plan functions
+        function showPaymentForm(plan) {
+            let planName = '';
+            let planPrice = '';
+            
+            if (plan === 'plus') {
+                planName = 'Plus Plan';
+                planPrice = '$20/month';
+            } else if (plan === 'pro') {
+                planName = 'Pro Plan';
+                planPrice = '$50/month';
+            } else if (plan === 'ultra') {
+                planName = 'Ultra Plan';
+                planPrice = '$300/month';
+            }
+            
+            selectedPlanName.textContent = planName;
+            selectedPlanPrice.textContent = planPrice;
+            
+            paymentForm.classList.add('active');
+            paymentForm.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function processPayment() {
+            const cardInputs = document.querySelectorAll('.form-input');
+            let isValid = true;
+            
+            cardInputs.forEach(input => {
+                if (!input.value.trim()) {
+                    isValid = false;
+                    input.style.borderColor = 'var(--danger)';
+                } else {
+                    input.style.borderColor = '';
+                }
+            });
+            
+            if (!isValid) {
+                alert('Please fill in all payment details');
+                return;
+            }
+            
+            // Payment processing simulation
+            payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            payBtn.disabled = true;
+            
+            setTimeout(() => {
+                // Show success message
+                alert('Payment successful! Your plan has been upgraded.');
+                
+                // Update UI for new plan
+                document.querySelector('.pro-badge').textContent = 'ULTRA';
+                document.querySelector('.pro-badge').style.background = 'linear-gradient(90deg, #ffd700, #ff8c00)';
+                
+                // Update limit info
+                document.querySelectorAll('.limit-value')[0].textContent = '∞';
+                document.querySelectorAll('.limit-value')[1].textContent = '60 min';
+                document.querySelectorAll('.limit-value')[2].textContent = '∞';
+                
+                // Reset button
+                payBtn.innerHTML = 'Complete Payment';
+                payBtn.disabled = false;
+                
+                // Close modal
+                closeModal('upgrade');
+                
+                addMessage('Planınız uğurla yüksəldildi! Ultra planın bütün imkanlarından istifadə edə bilərsiniz. 🎉', 'ai');
+            }, 2000);
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
